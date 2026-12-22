@@ -1,5 +1,5 @@
 return {
-	"kshmr1337/synthverse",
+	"k5hmr/synthverse",
 	lazy = false,
 	priority = 999,
 	config = function()
