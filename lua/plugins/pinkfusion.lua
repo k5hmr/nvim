@@ -1,5 +1,5 @@
 return {
-	"kshmr1337/pinkfusion",
+	"k5hmr/pinkfusion",
 	lazy = false,
 	priority = 999,
 	config = function()
