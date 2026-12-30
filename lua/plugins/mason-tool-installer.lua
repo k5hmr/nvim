@@ -2,8 +2,8 @@ return {
 	"WhoIsSethDaniel/mason-tool-installer.nvim",
 	dependencies = { "williamboman/mason.nvim" },
 	event = "VeryLazy",
-	opts = {
-		ensure_installed = {
+	opts = function()
+		local tools = {
 			"ast-grep",
 			"bash-language-server",
 			"biome",
@@ -22,13 +22,12 @@ return {
 			"json-lsp",
 			"lemminx",
 			"lua-language-server",
-			"luacheck",
 			"powershell-editor-services",
 			"prettier",
 			"prettierd",
 			"pyright",
 			"ruff",
-			"rustfmt",
+			-- "rustfmt": no longer in the mason registry, install it with `rustup component add rustfmt`
 			"shellcheck",
 			"shfmt",
 			"solhint",
@@ -37,8 +36,15 @@ return {
 			"tailwindcss-language-server",
 			"typescript-language-server",
 			"vscode-solidity-server",
-		},
-		auto_update = true,
-		run_on_start = true,
-	},
+		}
+		-- luacheck is built through luarocks; only request it where luarocks exists
+		if vim.fn.executable("luarocks") == 1 then
+			table.insert(tools, "luacheck")
+		end
+		return {
+			ensure_installed = tools,
+			auto_update = true,
+			run_on_start = true,
+		}
+	end,
 }

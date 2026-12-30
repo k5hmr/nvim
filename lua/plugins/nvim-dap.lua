@@ -21,7 +21,7 @@ return {
 
         })
 
-        dap_python.setup("python3")
+        dap_python.setup(vim.fn.has("win32") == 1 and "python" or "python3")
 
 
         vim.fn.sign_define("DapBreakpoint", {
