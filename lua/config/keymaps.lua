@@ -41,7 +41,7 @@ vim.api.nvim_set_keymap("n", "<C-_>", "gcc", { noremap = false })
 vim.api.nvim_set_keymap("v", "<C-_>", "gcc", { noremap = false })
 
 -- Tagbar
-mapkey("<F8>", "TagbarToggle<CR>", "n") -- Toggle Tagbar
+mapkey("<F8>", "TagbarToggle", "n") -- Toggle Tagbar
 
 -- fzf
 
@@ -65,4 +65,3 @@ mapkey("d", 'normal! "_d', "v", { noremap = true, silent = true })
 mapkey("c", 'normal! "_c', "v", { noremap = true, silent = true })
 mapkey("x", 'normal! "_x', "v", { noremap = true, silent = true })
 mapkey("p", 'normal! "_dp', "v", { noremap = true, silent = true })
-

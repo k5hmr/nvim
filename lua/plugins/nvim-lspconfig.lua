@@ -164,8 +164,8 @@ local config = function()
 
 	local luacheck = require("efmls-configs.linters.luacheck")
 	local stylua = require("efmls-configs.formatters.stylua")
-	local flake8 = require("efmls-configs.linters.flake8")
-	local black = require("efmls-configs.formatters.black")
+	local ruff_linter = require("efmls-configs.linters.ruff")
+	local ruff_formatter = require("efmls-configs.formatters.ruff")
 	local eslint = require("efmls-configs.linters.eslint")
 	local prettier_d = require("efmls-configs.formatters.prettier_d")
 	local fixjson = require("efmls-configs.formatters.fixjson")
@@ -197,6 +197,7 @@ local config = function()
 			"css",
 			"rust",
 			"dosbatch",
+            "sage",
 			"vb",
 		},
 		init_options = {
@@ -210,7 +211,7 @@ local config = function()
 		settings = {
 			languages = {
 				lua = { luacheck, stylua },
-				python = { flake8, black },
+				python = { ruff_linter, ruff_formatter },
 				typescript = { eslint, prettier_d },
 				json = { fixjson },
 				jsonc = { fixjson },
@@ -282,7 +283,7 @@ local config = function()
 						vim.fn.stdpath("cache"),
 						vim.fn.stdpath("cache")
 					),
-				}
+				},
 			})
 
 			vim.lsp.start(config)
@@ -303,4 +304,3 @@ return {
 		"hrsh7th/cmp-nvim-lsp",
 	},
 }
-
