@@ -42,6 +42,9 @@ return {
 	end,
 	dependencies = {
 		"onsails/lspkind.nvim",
+		"hrsh7th/cmp-path",
+		"saadparwaiz1/cmp_luasnip",
+		"rafamadriz/friendly-snippets",
 		{
 
 			"L3MON4D3/LuaSnip",

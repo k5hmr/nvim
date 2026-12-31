@@ -14,64 +14,6 @@ local ensure_installed = {
 	"yaml",
 }
 
--- Incremental selection (the old `incremental_selection` module):
--- <C-s> in normal mode starts at the node under the cursor,
--- <C-s> in visual mode grows to the parent node, <BS> shrinks back.
-local sel_stack = {}
-
-local function select_node(node)
-	local sr, sc, er, ec = node:range()
-	if ec == 0 and er > sr then
-		er = er - 1
-		ec = #vim.fn.getline(er + 1)
-	end
-	vim.cmd("normal! \27")
-	vim.fn.setpos("'<", { 0, sr + 1, sc + 1, 0 })
-	vim.fn.setpos("'>", { 0, er + 1, math.max(ec, 1), 0 })
-	vim.cmd("normal! gv")
-end
-
-local function same_range(a, b)
-	local a1, a2, a3, a4 = a:range()
-	local b1, b2, b3, b4 = b:range()
-	return a1 == b1 and a2 == b2 and a3 == b3 and a4 == b4
-end
-
-local function init_selection()
-	local ok, node = pcall(vim.treesitter.get_node)
-	if not ok or not node then
-		return
-	end
-	sel_stack = { node }
-	select_node(node)
-end
-
-local function node_incremental()
-	local top = sel_stack[#sel_stack]
-	if not top then
-		return init_selection()
-	end
-	local parent = top:parent()
-	while parent and same_range(parent, top) do
-		parent = parent:parent()
-	end
-	if parent then
-		table.insert(sel_stack, parent)
-		select_node(parent)
-	else
-		select_node(top)
-	end
-end
-
-local function node_decremental()
-	if #sel_stack > 1 then
-		table.remove(sel_stack)
-	end
-	if sel_stack[#sel_stack] then
-		select_node(sel_stack[#sel_stack])
-	end
-end
-
 local config = function()
 	-- `master` branch still installed: set it up the old way, nothing below applies.
 	local on_master, configs = pcall(require, "nvim-treesitter.configs")
@@ -152,9 +94,10 @@ local config = function()
 		end,
 	})
 
-	vim.keymap.set("n", "<C-s>", init_selection, { desc = "Treesitter: start selection" })
-	vim.keymap.set("x", "<C-s>", node_incremental, { desc = "Treesitter: grow selection" })
-	vim.keymap.set("x", "<BS>", node_decremental, { desc = "Treesitter: shrink selection" })
+	-- the old `incremental_selection` keys, on Neovim's built-in node selection (0.12+)
+	vim.keymap.set("n", "<C-s>", "van", { remap = true, desc = "Treesitter: start selection" })
+	vim.keymap.set("x", "<C-s>", "an", { remap = true, desc = "Treesitter: grow selection" })
+	vim.keymap.set("x", "<BS>", "in", { remap = true, desc = "Treesitter: shrink selection" })
 end
 
 return {

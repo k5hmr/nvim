@@ -15,7 +15,8 @@ local opts = {
 		"intelephense",
 	},
 
-	automatic_installation = true,
+	-- every other installed server is enabled; efm already runs stylua
+	automatic_enable = { exclude = { "stylua" } },
 }
 
 return {

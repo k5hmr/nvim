@@ -12,37 +12,11 @@ return {
 		local dap = require("dap")
 		local dapui = require("dapui")
 
-        local dap_python = require("dap-python")
-
         require("dapui").setup({})
         require("nvim-dap-virtual-text").setup({
 
             commented = true, -- Show virtual text alongside comment
 
-        })
-
-        dap_python.setup(vim.fn.has("win32") == 1 and "python" or "python3")
-
-
-        vim.fn.sign_define("DapBreakpoint", {
-            text = "",
-            texthl = "DiagnosticSignError",
-            linehl = "",
-            numhl = "",
-        })
-
-        vim.fn.sign_define("DapBreakpointRejected", {
-            text = "", -- or "❌"
-            texthl = "DiagnosticSignError",
-            linehl = "",
-            numhl = "",
-        })
-
-        vim.fn.sign_define("DapStopped", {
-            text = "", -- or "→"
-            texthl = "DiagnosticSignWarn",
-            linehl = "Visual",
-            numhl = "DiagnosticSignWarn",
         })
 
 		-- set custom icons

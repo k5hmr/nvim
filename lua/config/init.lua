@@ -20,19 +20,6 @@ local opts = {
     defaults = {
         lazy = true,
     },
-    rtp = {
-        disabled_plugins = {
-            "gzip",
-            "matchit",
-            "matchparen",
-            "netrw",
-            "netrwPlugin",
-            "tarPlugin",
-            "tohtml",
-            "tutor",
-            "zipPlugin",
-        }
-    },
     change_detection = {
         notify = true,
     },

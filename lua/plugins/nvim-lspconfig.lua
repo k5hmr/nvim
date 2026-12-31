@@ -1,16 +1,22 @@
 local on_attach = require("util.lsp").on_attach
 local diagnostic_signs = require("util.icons").diagnostic_signs
-local typescript_organise_imports = require("util.lsp").typescript_organise_imports
 
 local config = function()
 	require("neoconf").setup({})
 	local cmp_nvim_lsp = require("cmp_nvim_lsp")
 	local capabilities = cmp_nvim_lsp.default_capabilities()
 
-	for type, icon in pairs(diagnostic_signs) do
-		local hl = "DiagnosticSign" .. type
-		vim.fn.sign_define(hl, { text = icon, texthl = hl, numhl = "" })
-	end
+	local severity = vim.diagnostic.severity
+	vim.diagnostic.config({
+		signs = {
+			text = {
+				[severity.ERROR] = diagnostic_signs.Error,
+				[severity.WARN] = diagnostic_signs.Warn,
+				[severity.HINT] = diagnostic_signs.Hint,
+				[severity.INFO] = diagnostic_signs.Info,
+			},
+		},
+	})
 
 	vim.api.nvim_create_autocmd("LspAttach", {
 		callback = function(args)
@@ -47,6 +53,8 @@ local config = function()
 		settings = {
 			pyright = {
 				disableOrganizeImports = false,
+			},
+			python = {
 				analysis = {
 					useLibraryCodeForTypes = true,
 					autoSearchPaths = true,
@@ -64,9 +72,6 @@ local config = function()
 			"javascript",
 			"typescriptreact",
 			"javascriptreact",
-		},
-		commands = {
-			TypeScriptOrganizeImports = typescript_organise_imports,
 		},
 		settings = {
 			typescript = {
@@ -164,8 +169,6 @@ local config = function()
 
 	local luacheck = require("efmls-configs.linters.luacheck")
 	local stylua = require("efmls-configs.formatters.stylua")
-	local ruff_linter = require("efmls-configs.linters.ruff")
-	local ruff_formatter = require("efmls-configs.formatters.ruff")
 	local eslint = require("efmls-configs.linters.eslint")
 	local prettier_d = require("efmls-configs.formatters.prettier_d")
 	local fixjson = require("efmls-configs.formatters.fixjson")
@@ -173,14 +176,11 @@ local config = function()
 	local shfmt = require("efmls-configs.formatters.shfmt")
 	local hadolint = require("efmls-configs.linters.hadolint")
 	local solhint = require("efmls-configs.linters.solhint")
-	local cpplint = require("efmls-configs.linters.cpplint")
-	local clangformat = require("efmls-configs.formatters.clang_format")
 	local rustfmt = require("efmls-configs.formatters.rustfmt")
 
 	vim.lsp.config.efm = {
 		filetypes = {
 			"lua",
-			"python",
 			"json",
 			"jsonc",
 			"sh",
@@ -191,14 +191,11 @@ local config = function()
 			"svelte",
 			"vue",
 			"markdown",
-			"docker",
+			"dockerfile",
 			"solidity",
 			"html",
 			"css",
 			"rust",
-			"dosbatch",
-            "sage",
-			"vb",
 		},
 		init_options = {
 			documentFormatting = true,
@@ -211,7 +208,7 @@ local config = function()
 		settings = {
 			languages = {
 				lua = { luacheck, stylua },
-				python = { ruff_linter, ruff_formatter },
+				-- python: the ruff server lints and formats (efm's ruff linter is silent outside a project root)
 				typescript = { eslint, prettier_d },
 				json = { fixjson },
 				jsonc = { fixjson },
@@ -222,13 +219,11 @@ local config = function()
 				svelte = { eslint, prettier_d },
 				vue = { eslint, prettier_d },
 				markdown = { prettier_d },
-				docker = { hadolint, prettier_d },
+				dockerfile = { hadolint },
 				solidity = { solhint, prettier_d },
 				html = { prettier_d },
 				css = { prettier_d },
 				rust = { rustfmt },
-				dosbatch = { prettier_d },
-				vb = { prettier_d },
 			},
 		},
 	}
@@ -247,48 +242,6 @@ local config = function()
 		"intelephense",
 		"efm",
 	})
-
-	vim.api.nvim_create_autocmd("FileType", {
-		pattern = { "ps1", "psm1", "psd1" },
-		callback = function()
-			local ok, mason_registry = pcall(require, "mason-registry")
-			if not ok then
-				return
-			end
-
-			if not mason_registry.has_package("powershell-editor-services") then
-				return
-			end
-
-			local pkg_ok, pkg = pcall(mason_registry.get_package, "powershell-editor-services")
-			if not pkg_ok or not pkg then
-				return
-			end
-
-			local path_ok, powershell_es_path = pcall(pkg.get_install_path, pkg)
-			if not path_ok or not powershell_es_path then
-				return
-			end
-
-			local config = vim.tbl_deep_extend("force", vim.lsp.config.powershell_es, {
-				cmd = {
-					"pwsh",
-					"-NoLogo",
-					"-NoProfile",
-					"-Command",
-					string.format(
-						"& '%s/PowerShellEditorServices/Start-EditorServices.ps1' -BundledModulesPath '%s' -LogPath '%s/powershell_es.log' -SessionDetailsPath '%s/powershell_es.session.json' -FeatureFlags @() -AdditionalModules @() -HostName nvim -HostProfileId 0 -HostVersion 1.0.0 -Stdio -LogLevel Normal",
-						powershell_es_path,
-						powershell_es_path,
-						vim.fn.stdpath("cache"),
-						vim.fn.stdpath("cache")
-					),
-				},
-			})
-
-			vim.lsp.start(config)
-		end,
-	})
 end
 
 return {
@@ -296,7 +249,7 @@ return {
 	config = config,
 	lazy = false,
 	dependencies = {
-		"windwp/nvim-autopairs",
+		{ "windwp/nvim-autopairs", opts = {} },
 		"williamboman/mason.nvim",
 		"creativenull/efmls-configs-nvim",
 		"hrsh7th/nvim-cmp",
