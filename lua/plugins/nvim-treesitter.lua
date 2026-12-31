@@ -1,7 +1,6 @@
--- New installs get nvim-treesitter's `main` branch (the rewrite; the old
--- `nvim-treesitter.configs` module no longer exists). Highlighting/folding are
--- native Neovim features, this plugin only installs parsers and provides indentexpr.
--- Installs that still have the frozen `master` branch keep its module setup.
+-- nvim-treesitter's `main` branch (the rewrite; needs Neovim 0.12+ and the
+-- `tree-sitter` CLI). Highlighting/folding are native Neovim features, this
+-- plugin only installs parsers and provides indentexpr.
 
 local ensure_installed = {
 	"bash", "c", "c_sharp", "cmake", "cpp", "css", "diff", "dockerfile", "dot",
@@ -15,32 +14,6 @@ local ensure_installed = {
 }
 
 local config = function()
-	-- `master` branch still installed: set it up the old way, nothing below applies.
-	local on_master, configs = pcall(require, "nvim-treesitter.configs")
-	if on_master then
-		configs.setup({
-			indent = {
-				enable = true,
-			},
-			ensure_installed = ensure_installed,
-			auto_install = true,
-			highlight = {
-				enable = true,
-				additional_vim_regex_highlighting = true,
-			},
-			incremental_selection = {
-				enable = true,
-				keymaps = {
-					init_selection = "<C-s>",
-					node_incremental = "<C-s>",
-					scope_incremental = false,
-					node_decremental = "<BS>",
-				},
-			},
-		})
-		return
-	end
-
 	-- Windows: no MSVC here, so compile parsers with zig via the zigcc wrapper
 	-- (~/.local/bin/zigcc.exe rewrites the msvc --target that tree-sitter passes).
 	if vim.fn.has("win32") == 1 and not vim.env.CC then
@@ -102,7 +75,8 @@ end
 
 return {
 	"nvim-treesitter/nvim-treesitter",
-	-- no `branch`: a new install follows the default (`main`), an old one stays on `master`
+	-- pinned: a clone made while `master` was the default stays on it, and it breaks on Neovim 0.12+
+	branch = "main",
 	build = ":TSUpdate",
 	lazy = false,
 	config = config,
